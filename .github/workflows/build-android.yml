@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: "4.3"
   GODOT_RELEASE: "4.3-stable"
+  GODOT_TEMPLATE_DIR_NAME: "4.3.stable"
 
 jobs:
   build:
@@ -21,12 +21,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android build-tools
+      # Pakai Android SDK yang sudah terpasang di runner (tidak pakai setup-android
+      # karena versi sdkmanager bawaannya bentrok).
+      - name: Install Android platform and build-tools
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          SDKM=$(find "$ANDROID_HOME/cmdline-tools" -path "*/bin/sdkmanager" | head -1)
+          echo "Using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
 
       - name: Install Godot ${{ env.GODOT_RELEASE }} and export templates
         run: |
@@ -34,11 +37,11 @@ jobs:
           BASE=https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}
           wget -q "$BASE/Godot_v${GODOT_RELEASE}_linux.x86_64.zip" -O godot.zip
           unzip -q godot.zip
-          sudo mv Godot_v${GODOT_RELEASE}_linux.x86_64 /usr/local/bin/godot
+          sudo mv "Godot_v${GODOT_RELEASE}_linux.x86_64" /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
           wget -q "$BASE/Godot_v${GODOT_RELEASE}_export_templates.tpz" -O templates.tpz
           unzip -q templates.tpz -d tpl
-          TPL_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          TPL_DIR="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR_NAME}"
           mkdir -p "$TPL_DIR"
           mv tpl/templates/* "$TPL_DIR/"
 
