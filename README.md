@@ -24,3 +24,6 @@ Catatan: keystore di workflow hanya untuk uji coba.
 - Ikon aplikasi anime (`icon.png`) dan ikon peluncur Android
 - Kota AI: Kota Sekutu (dagang), Kota Netral, Kota Agresor (bisa menyerang) di `scripts/rival_city.gd`
 - Perbaikan variabel bentrok di `phone_ui.gd`
+
+## Perbaikan 0.2.1
+- Workflow tidak lagi memakai `setup-android@v3` (gagal karena sdkmanager bawaan runner). Sekarang memakai Android SDK bawaan runner.
